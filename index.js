@@ -49,8 +49,15 @@ function createItem(item) {
     textElement.focus();
   });
 
+  textElement.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      textElement.blur();
+    }
+  });
+
   textElement.addEventListener('blur', () => {
-    textElement.setAttribute('contenteditable', 'false');
+    textElement.removeAttribute('contenteditable');
     items = getTasksFromDOM();
     saveTasks(items);
   });
@@ -83,7 +90,11 @@ items.forEach((item) => {
 formElement.addEventListener('submit', (event) => {
   event.preventDefault();
 
-  const itemName = inputElement.value;
+  const itemName = inputElement.value.trim();
+
+  if(!itemName) {
+    return;
+  }
 
   const newItem = createItem(itemName);
   listElement.prepend(newItem);
